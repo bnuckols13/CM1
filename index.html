@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nourish Path - Adaptive Meal Selection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-teal: #5EEAD4;
+            --deep-teal: #14B8A6;
+            --soft-purple: #C084FC;
+            --warm-rose: #FDA4AF;
+            --calm-blue: #93C5FD;
+            --sage-green: #87A878;
+            --midnight: #1E293B;
+            --slate: #475569;
+            --pearl: #F8FAFC;
+            --cream: #FFF8E7;
+            --gradient-nature: linear-gradient(135deg, #5EEAD4 0%, #93C5FD 100%);
+            --gradient-warm: linear-gradient(135deg, #FDA4AF 0%, #C084FC 100%);
+            --gradient-calm: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            min-height: 100vh;
+            color: var(--midnight);
+            overflow-x: hidden;
+        }
+
+        .bg-circle {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.3;
+            animation: float 20s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .bg-circle1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary-teal);
+            top: -100px;
+            right: -100px;
+        }
+
+        .bg-circle2 {
+            width: 250px;
+            height: 250px;
+            background: var(--warm-rose);
+            bottom: -100px;
+            left: -100px;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: var(--gradient-calm);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: var(--slate);
+            font-size: 1.1rem;
+        }
+
+        .inquiry-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .inquiry-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-nature);
+        }
+
+        .question {
+            display: none;
+            animation: fadeIn 0.6s ease;
+            margin-bottom: 2rem;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        .question h3 {
+            color: var(--deep-teal);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .question-text {
+            color: var(--slate);
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid rgba(94, 234, 212, 0.3);
+            border-radius: 50px;
+            background: white;
+            color: var(--slate);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-teal);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(94, 234, 212, 0.2);
+        }
+
+        .option-btn.selected {
+            background: var(--gradient-nature);
+            color: white;
+            border-color: transparent;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(94, 234, 212, 0.2);
+            border-radius: 10px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-nature);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .menu-section {
+            display: none;
+            animation: slideUp 0.6s ease;
+        }
+
+        .menu-section.show {
+            display: block;
+        }
+
+        .menu-header {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .personalized-message {
+            color: var(--deep-teal);
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .context-tags {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .context-tag {
+            background: linear-gradient(135deg, rgba(94, 234, 212, 0.1) 0%, rgba(147, 197, 253, 0.1) 100%);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: var(--deep-teal);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .meal-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            opacity: 0.4;
+            transform: scale(0.95);
+        }
+
+        .meal-card.recommended {
+            opacity: 1;
+            transform: scale(1);
+            border: 2px solid var(--primary-teal);
+        }
+
+        .meal-card.available {
+            opacity: 0.8;
+            transform: scale(0.98);
+        }
+
+        .meal-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.12);
+        }
+
+        .meal-emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .meal-title {
+            color: var(--midnight);
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .meal-description {
+            color: var(--slate);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .meal-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meal-tag {
+            background: rgba(94, 234, 212, 0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: var(--deep-teal);
+        }
+
+        .why-recommended {
+            background: linear-gradient(135deg, rgba(253, 164, 175, 0.1) 0%, rgba(192, 132, 252, 0.1) 100%);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--slate);
+            font-style: italic;
+        }
+
+        .continue-btn {
+            padding: 1rem 2rem;
+            background: var(--gradient-nature);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(94, 234, 212, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .options { justify-content: center; }
+            .menu-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-circle bg-circle1"></div>
+    <div class="bg-circle bg-circle2"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Nourish Path</h1>
+            <p class="subtitle">Let's find what feels right for you today</p>
+        </div>
+
+        <!-- Inquiry Section -->
+        <div class="inquiry-section" id="inquirySection">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 20%"></div>
+            </div>
+
+            <!-- Question 1: Energy -->
+            <div class="question active" id="question1">
+                <h3>🌟 Energy Check</h3>
+                <p class="question-text">First, let's tune into your body. How's your energy feeling right now?</p>
+                <div class="options">
+                    <button class="option-btn" onclick="selectOption('energy', 'low', this)">Low - Feeling drained</button>
+                    <button class="option-btn" onclick="selectOption('energy', 'medium', this)">Medium - Steady but not buzzing</button>
+                    <button class="option-btn" onclick="selectOption('energy', 'high', this)">High - Feeling motivated</button>
+                </div>
+            </div>
+
+            <!-- Question 2: Time/Hunger -->
+            <div class="question" id="question2">
+                <h3>🕐 Timing & Hunger</h3>
+                <p class="question-text">When did you last eat something? No judgment - just helping me understand your body's needs.</p>
+                <div class="options">
+                    <button class="option-btn" onclick="selectOption('hunger', 'recent', this)">Just ate 1-2 hours ago</button>
+                    <button class="option-btn" onclick="selectOption('hunger', 'moderate', this)">Several hours ago</button>
+                    <button class="option-btn" onclick="selectOption('hunger', 'long', this)">It's been a while...</button>
+                    <button class="option-btn" onclick="selectOption('hunger', 'unsure', this)">Honestly not sure</button>
+                </div>
+            </div>
+
+            <!-- Question 3: Texture/Mood -->
+            <div class="question" id="question3">
+                <h3>🤚 Texture & Comfort</h3>
+                <p class="question-text">What textures are calling to you today? Trust your instincts.</p>
+                <div class="options">
+                    <button class="option-btn" onclick="selectOption('texture', 'smooth', this)">Smooth & creamy</button>
+                    <button class="option-btn" onclick="selectOption('texture', 'crunchy', this)">Crunchy & fresh</button>
+                    <button class="option-btn" onclick="selectOption('texture', 'warm', this)">Warm & soft</button>
+                    <button class="option-btn" onclick="selectOption('texture', 'mixed', this)">A mix sounds good</button>
+                    <button class="option-btn" onclick="selectOption('texture', 'avoiding', this)">Textures feel overwhelming today</button>
+                </div>
+            </div>
+
+            <!-- Question 4: Preparation -->
+            <div class="question" id="question4">
+                <h3>🍳 Preparation Bandwidth</h3>
+                <p class="question-text">How much prep feels manageable for you right now?</p>
+                <div class="options">
+                    <button class="option-btn" onclick="selectOption('prep', 'minimal', this)">Minimal - grab & go</button>
+                    <button class="option-btn" onclick="selectOption('prep', 'simple', this)">Simple - 5-10 minutes</button>
+                    <button class="option-btn" onclick="selectOption('prep', 'moderate', this)">Moderate - 15-20 minutes</button>
+                    <button class="option-btn" onclick="selectOption('prep', 'enjoy', this)">I enjoy the process today</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Section -->
+        <div class="menu-section" id="menuSection">
+            <div class="menu-header">
+                <div class="personalized-message" id="personalizedMessage">
+                    Based on your energy and preferences today...
+                </div>
+                <p id="contextSummary">Here are some options that might feel good</p>
+                <div class="context-tags" id="contextTags">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <div class="menu-grid" id="menuGrid">
+                <!-- Meals will be dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User responses storage
+        let userProfile = {};
+        let currentQuestion = 1;
+        const totalQuestions = 4;
+
+        // Meal database with adaptive logic
+        const meals = [
+            {
+                id: 'avocado-toast',
+                emoji: '🥑',
+                title: 'Avocado Toast',
+                description: 'Creamy avocado on toast with optional add-ins',
+                tags: ['5 min', 'customizable', 'fresh'],
+                energy: ['low', 'medium', 'high'],
+                texture: ['smooth', 'mixed'],
+                prep: ['minimal', 'simple'],
+                hunger: ['recent', 'moderate'],
+                reasons: {
+                    low_energy: "Quick to make when energy is precious",
+                    smooth_texture: "Creamy texture that's gentle and satisfying",
+                    minimal_prep: "Just toast, mash, spread - done!"
+                }
+            },
+            {
+                id: 'smoothie-bowl',
+                emoji: '🍓',
+                title: 'Smoothie Bowl',
+                description: 'Blended fruit with optional toppings',
+                tags: ['3 min', 'smooth', 'energizing'],
+                energy: ['medium', 'high'],
+                texture: ['smooth'],
+                prep: ['minimal', 'simple'],
+                hunger: ['moderate', 'long'],
+                reasons: {
+                    smooth_texture: "Perfectly smooth and easy to consume",
+                    high_energy: "Fresh fruits provide natural energy boost",
+                    moderate_hunger: "Satisfying without being heavy"
+                }
+            },
+            {
+                id: 'simple-pasta',
+                emoji: '🍝',
+                title: 'Simple Pasta',
+                description: 'Plain pasta with butter or olive oil',
+                tags: ['10 min', 'warm', 'comforting'],
+                energy: ['low', 'medium'],
+                texture: ['warm', 'smooth'],
+                prep: ['simple', 'moderate'],
+                hunger: ['moderate', 'long'],
+                reasons: {
+                    low_energy: "Comforting carbs when you need gentle fuel",
+                    warm_texture: "Soothing warmth that feels nurturing",
+                    long_hunger: "Substantial enough to satisfy real hunger"
+                }
+            },
+            {
+                id: 'fruit-yogurt',
+                emoji: '🍯',
+                title: 'Fruit & Yogurt',
+                description: 'Greek yogurt with fresh or frozen fruit',
+                tags: ['2 min', 'protein', 'light'],
+                energy: ['medium', 'high'],
+                texture: ['smooth', 'mixed'],
+                prep: ['minimal'],
+                hunger: ['recent', 'moderate'],
+                reasons: {
+                    recent_hunger: "Light but nutritious for gentle nourishment",
+                    smooth_texture: "Creamy base with texture control on fruit",
+                    minimal_prep: "No cooking required, just combine"
+                }
+            },
+            {
+                id: 'grilled-cheese',
+                emoji: '🧀',
+                title: 'Grilled Cheese',
+                description: 'Classic comfort with golden, crispy outside',
+                tags: ['8 min', 'warm', 'comfort'],
+                energy: ['medium', 'high'],
+                texture: ['crunchy', 'warm'],
+                prep: ['simple', 'moderate'],
+                hunger: ['moderate', 'long'],
+                reasons: {
+                    crunchy_texture: "Satisfying crunch with melty comfort inside",
+                    moderate_prep: "A bit of cooking that feels rewarding",
+                    comfort: "Classic comfort food that feels safe"
+                }
+            },
+            {
+                id: 'protein-bar',
+                emoji: '🥜',
+                title: 'Protein Bar & Water',
+                description: 'Quick fuel when nothing else feels right',
+                tags: ['instant', 'portable', 'backup'],
+                energy: ['low'],
+                texture: ['avoiding'],
+                prep: ['minimal'],
+                hunger: ['any'],
+                reasons: {
+                    low_energy: "Sometimes this is exactly enough",
+                    avoiding_texture: "Familiar texture when others feel overwhelming",
+                    minimal_prep: "Zero preparation needed"
+                }
+            }
+        ];
+
+        function selectOption(category, value, button) {
+            // Store the response
+            userProfile[category] = value;
+            
+            // Update button styles
+            const options = button.parentNode.querySelectorAll('.option-btn');
+            options.forEach(btn => btn.classList.remove('selected'));
+            button.classList.add('selected');
+            
+            // Move to next question after brief delay
+            setTimeout(() => {
+                nextQuestion();
+            }, 600);
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < totalQuestions) {
+                // Hide current question
+                document.getElementById(`question${currentQuestion}`).classList.remove('active');
+                
+                // Show next question
+                currentQuestion++;
+                document.getElementById(`question${currentQuestion}`).classList.add('active');
+                
+                // Update progress
+                const progress = (currentQuestion / totalQuestions) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+            } else {
+                // Show menu
+                showAdaptiveMenu();
+            }
+        }
+
+        function showAdaptiveMenu() {
+            // Hide inquiry section
+            document.getElementById('inquirySection').style.display = 'none';
+            
+            // Show menu section
+            document.getElementById('menuSection').classList.add('show');
+            
+            // Generate personalized menu
+            generatePersonalizedMenu();
+        }
+
+        function generatePersonalizedMenu() {
+            const { energy, hunger, texture, prep } = userProfile;
+            
+            // Create personalized message
+            let message = getPersonalizedMessage();
+            document.getElementById('personalizedMessage').textContent = message;
+            
+            // Create context summary
+            let contextSummary = getContextSummary();
+            document.getElementById('contextSummary').textContent = contextSummary;
+            
+            // Create context tags
+            createContextTags();
+            
+            // Score and sort meals
+            const scoredMeals = meals.map(meal => ({
+                ...meal,
+                score: scoreMeal(meal, userProfile),
+                reasons: getReasons(meal, userProfile)
+            })).sort((a, b) => b.score - a.score);
+            
+            // Render meals
+            renderMeals(scoredMeals);
+        }
+
+        function scoreMeal(meal, profile) {
+            let score = 0;
+            
+            // Energy match (high weight)
+            if (meal.energy.includes(profile.energy)) score += 10;
+            
+            // Texture match (high weight)
+            if (meal.texture.includes(profile.texture)) score += 10;
+            
+            // Prep match (medium weight)
+            if (meal.prep.includes(profile.prep)) score += 5;
+            
+            // Hunger match (medium weight)
+            if (meal.hunger.includes(profile.hunger)) score += 5;
+            
+            // Special logic
+            if (profile.texture === 'avoiding' && meal.id === 'protein-bar') score += 15;
+            if (profile.energy === 'low' && meal.tags.includes('instant')) score += 8;
+            
+            return score;
+        }
+
+        function getPersonalizedMessage() {
+            const { energy, texture, prep } = userProfile;
+            
+            if (energy === 'low' && prep === 'minimal') {
+                return "Let's keep it gentle and easy today 💚";
+            } else if (energy === 'high' && prep === 'enjoy') {
+                return "I love that you're feeling energized! ✨";
+            } else if (texture === 'avoiding') {
+                return "Some days textures feel overwhelming - that's totally okay 🤗";
+            } else {
+                return "Here's what feels right for your energy today 🌟";
+            }
+        }
+
+        function getContextSummary() {
+            const { energy, hunger, texture, prep } = userProfile;
+            let parts = [];
+            
+            if (energy) parts.push(`${energy} energy`);
+            if (hunger === 'long') parts.push("ready for something substantial");
+            else if (hunger === 'recent') parts.push("light nourishment");
+            
+            return parts.length > 0 ? `Perfect for ${parts.join(' and ')}` : "Here are some options that might feel good";
+        }
+
+        function createContextTags() {
+            const container = document.getElementById('contextTags');
+            const { energy, hunger, texture, prep } = userProfile;
+            
+            const tags = [];
+            if (energy) tags.push(`${energy} energy`);
+            if (texture && texture !== 'mixed') tags.push(`${texture} textures`);
+            if (prep === 'minimal') tags.push('minimal prep');
+            else if (prep === 'enjoy') tags.push('enjoying the process');
+            
+            container.innerHTML = tags.map(tag => 
+                `<span class="context-tag">${tag}</span>`
+            ).join('');
+        }
+
+        function getReasons(meal, profile) {
+            const reasons = [];
+            
+            Object.keys(meal.reasons).forEach(key => {
+                const [category, value] = key.split('_');
+                if (profile[category] === value) {
+                    reasons.push(meal.reasons[key]);
+                }
+            });
+            
+            return reasons;
+        }
+
+        function renderMeals(scoredMeals) {
+            const container = document.getElementById('menuGrid');
+            
+            container.innerHTML = scoredMeals.map(meal => {
+                let cardClass = 'meal-card';
+                if (meal.score >= 15) cardClass += ' recommended';
+                else if (meal.score >= 8) cardClass += ' available';
+                
+                const reasonText = meal.reasons.length > 0 ? 
+                    `<div class="why-recommended">"${meal.reasons[0]}"</div>` : '';
+                
+                return `
+                    <div class="${cardClass}" onclick="selectMeal('${meal.id}')">
+                        <div class="meal-emoji">${meal.emoji}</div>
+                        <div class="meal-title">${meal.title}</div>
+                        <div class="meal-description">${meal.description}</div>
+                        <div class="meal-tags">
+                            ${meal.tags.map(tag => `<span class="meal-tag">${tag}</span>`).join('')}
+                        </div>
+                        ${reasonText}
+                        <button class="continue-btn">Let's make this →</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectMeal(mealId) {
+            // Store selected meal
+            userProfile.selectedMeal = mealId;
+            
+            // For now, just show an alert - in full app this would lead to the meal journey
+            const meal = meals.find(m => m.id === mealId);
+            alert(`Great choice! Let's make ${meal.title} together. 🎉\n\n(In the full app, this would start the guided cooking experience)`);
+        }
+    </script>
+</body>
+</html>
